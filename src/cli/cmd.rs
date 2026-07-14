@@ -34,6 +34,10 @@ pub struct SaveClipboardImageArgs {
 	/// Copy Markdown reference to clipboard
 	#[arg(long)]
 	pub copy_md_ref: bool,
+
+	/// Save to the data directory when the target is a workbench data root
+	#[arg(long)]
+	pub workbench_data: bool,
 }
 
 #[derive(Args, Debug)]

@@ -31,11 +31,23 @@ fn exec_save_clipboard_image(args: SaveClipboardImageArgs) -> Result<()> {
 		return Err(format!("Directory does not exist: {dir}").into());
 	}
 
+	let target_dir = if args.workbench_data
+		&& dir
+			.std_path()
+			.parent()
+			.is_some_and(|parent| parent.file_name().is_some_and(|name| name == ".workbench"))
+	{
+		let data_dir = dir.join("data");
+		if data_dir.exists() { data_dir } else { dir }
+	} else {
+		dir
+	};
+
 	let re = regex!(r"^image-(\d+)\.png$");
 	let mut max_idx = 0;
 
 	// -- Find max index
-	let files = list_files(&dir, Some(&["image-*.png"]), None)?;
+	let files = list_files(&target_dir, Some(&["image-*.png"]), None)?;
 	for file in files {
 		if let Some(caps) = re.captures(file.name())
 			&& let Ok(idx) = caps[1].parse::<u32>()
@@ -48,7 +60,7 @@ fn exec_save_clipboard_image(args: SaveClipboardImageArgs) -> Result<()> {
 	// -- Save image
 	let next_idx = max_idx + 1;
 	let file_name = format!("image-{:02}.png", next_idx);
-	let dest_path = dir.join(&file_name);
+	let dest_path = target_dir.join(&file_name);
 
 	clipboard::save_to_png_image(&dest_path)?;
 

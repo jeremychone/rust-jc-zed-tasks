@@ -22,6 +22,9 @@ jc-zed-tasks zed-toggle-ai
 # Save clipboard image to a directory (auto-incremented)
 jc-zed-tasks save-clipboard-image --dir ./images
 
+# Save clipboard image to a workbench data directory
+jc-zed-tasks save-clipboard-image --dir .workbench/save-wb-data --workbench-data
+
 # Save current md file into html
 jc-zed-tasks md-to-html --file path/to/file.md
 
@@ -55,6 +58,8 @@ Use `--copy-md-ref` to copy the Markdown reference to the clipboard.
 ```sh
 jc-zed-tasks save-clipboard-image --dir ./docs/images --copy-md-ref
 ```
+
+Use `--workbench-data` with a directory directly inside `.workbench` to save to its `data` subdirectory when it exists.
 
 ### `md-to-html`
 
