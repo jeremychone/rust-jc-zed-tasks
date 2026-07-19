@@ -1,8 +1,12 @@
 use crate::Result;
 use crate::cli::cmd::MdToHtmlArgs;
 use crate::support::zed;
-use simple_fs::{SPath, read_to_string};
+use simple_fs::{SPath, get_home_dir, read_to_string};
 use std::fs;
+
+const HTML_FRAME_BOTTOM: &str = r#"</body>
+</html>
+"#;
 
 pub fn exec_command(args: MdToHtmlArgs) -> Result<()> {
 	zed::touch_tasks_json()?;
@@ -19,8 +23,9 @@ pub fn exec_command(args: MdToHtmlArgs) -> Result<()> {
 
 	let parser = pulldown_cmark::Parser::new_ext(&content, options);
 
-	let mut html_output = String::new();
+	let mut html_output = html_frame_top()?;
 	pulldown_cmark::html::push_html(&mut html_output, parser);
+	html_output.push_str(HTML_FRAME_BOTTOM);
 
 	let html_path = md_path.ensure_extension("html");
 	fs::write(html_path.std_path(), html_output)?;
@@ -29,3 +34,23 @@ pub fn exec_command(args: MdToHtmlArgs) -> Result<()> {
 
 	Ok(())
 }
+
+ // region:    --- Support
+ 
+ fn html_frame_top() -> Result<String> {
+ 	let stylesheet_path = get_home_dir()?.join(".config/jc-zed-tasks/md/css/main.css");
+ 
+ 	Ok(format!(
+ 		r#"<!DOCTYPE html>
+ <html lang="en">
+ <head>
+ 	<meta charset="utf-8">
+ 	<meta name="viewport" content="width=device-width, initial-scale=1">
+ 	<link rel="stylesheet" href="file://{stylesheet_path}">
+ </head>
+ <body>
+ "#
+ 	))
+ }
+ 
+ // endregion: --- Support
