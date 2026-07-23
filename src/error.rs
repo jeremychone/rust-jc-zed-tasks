@@ -9,11 +9,17 @@ pub enum Error {
 
 	// -- Externals
 	#[from]
+	Htmlr(htmlr::Error),
+
+	#[from]
 	SimpleFs(simple_fs::Error),
+
 	#[from]
 	Io(std::io::Error),
+
 	#[from]
 	Daemonize(daemonize::Error),
+
 	#[from]
 	SerdeJson(serde_json::Error),
 }

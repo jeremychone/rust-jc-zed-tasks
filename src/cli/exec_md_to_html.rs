@@ -14,19 +14,12 @@ pub fn exec_command(args: MdToHtmlArgs) -> Result<()> {
 	zed::touch_tasks_json()?;
 
 	let md_path = SPath::new(args.file);
-	let content = read_to_string(&md_path)?;
+	let md_content = read_to_string(&md_path)?;
 
-	let mut options = pulldown_cmark::Options::empty();
-	options.insert(pulldown_cmark::Options::ENABLE_TABLES);
-	options.insert(pulldown_cmark::Options::ENABLE_FOOTNOTES);
-	options.insert(pulldown_cmark::Options::ENABLE_STRIKETHROUGH);
-	options.insert(pulldown_cmark::Options::ENABLE_TASKLISTS);
-	options.insert(pulldown_cmark::Options::ENABLE_SMART_PUNCTUATION);
-
-	let parser = pulldown_cmark::Parser::new_ext(&content, options);
+	let html_content = htmlr::md_to_html(&md_content, None)?;
 
 	let mut html_output = html_frame_top()?;
-	pulldown_cmark::html::push_html(&mut html_output, parser);
+	html_output.push_str(&html_content);
 	html_output.push_str(HTML_FRAME_BOTTOM);
 
 	let html_path = md_path.ensure_extension("html");
