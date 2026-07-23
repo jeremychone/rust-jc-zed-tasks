@@ -4,6 +4,8 @@ use crate::support::zed;
 use simple_fs::{SPath, home_dir, read_to_string};
 use std::fs;
 
+const HEAD_TEMPLATE_PATH: &str = ".config/jc-zed-tasks/md/head-tmpl.txt";
+
 const HTML_FRAME_BOTTOM: &str = r#"</body>
 </html>
 "#;
@@ -47,15 +49,20 @@ pub fn exec_command(args: MdToHtmlArgs) -> Result<()> {
 // region:    --- Support
 
 fn html_frame_top() -> Result<String> {
-	let stylesheet_path = home_dir()?.join(".config/jc-zed-tasks/md/css/main.css");
+	let head_template_path = home_dir()?.join(HEAD_TEMPLATE_PATH);
+	let head_template = match fs::read_to_string(head_template_path.std_path()) {
+		Ok(content) => content,
+		Err(error) if error.kind() == std::io::ErrorKind::NotFound => String::new(),
+		Err(error) => return Err(error.into()),
+	};
 
 	Ok(format!(
 		r#"<!DOCTYPE html>
  <html lang="en">
  <head>
  	<meta charset="utf-8">
- 	<meta name="viewport" content="width=device-width, initial-scale=1">
- 	<link rel="stylesheet" href="file://{stylesheet_path}">
+	<meta content="width=device-width, initial-scale=1" name="viewport">
+	{head_template}
  </head>
  <body>
  "#
